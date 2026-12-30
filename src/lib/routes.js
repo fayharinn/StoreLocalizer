@@ -1,7 +1,7 @@
 // One URL per page so the browser's back and forward buttons, reloads and
 // shared links work. "/" is the public landing page; the app lives under the
 // page paths below. Hosting falls back to index.html for every path
-// (public/_redirects, and Vite's dev server does the same).
+// (Cloudflare Pages' default, and Vite's dev server does the same).
 
 export const PAGE_PATHS = {
   home: 'home',

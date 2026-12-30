@@ -12,7 +12,7 @@ Package manager is **bun** (see `bun.lock`); `npm` also works since `package-loc
 - `bun run lint` — ESLint; `bun run lint -- --fix` to autofix
 - `bun run tauri:dev` / `bun run tauri:build` — desktop wrapper (Rust toolchain required)
 - `bun run deploy` — build + push `dist/` to GitHub Pages
-- `bun run deploy:cloudflare` — build + Cloudflare Pages deploy
+- `bun run deploy:cloudflare` — build + Cloudflare Pages deploy, then purges the `/assets` cache of storelocalizer.com (needs the `cf` CLI, signed in). Don't add a catch-all `_redirects` rule or a top-level `404.html`: Pages serves the SPA by default, and `public/assets/404.html` gives missing assets a real, uncached 404
 - `wrangler deploy -c wrangler.proxy.jsonc` — deploy the API proxy Worker (separate from the site)
 
 No test harness is configured. AGENTS.md suggests Vitest + Testing Library if tests are added; verify manually by exercising `.xcstrings` parse, translation queue, App Store Connect auth, and export paths.

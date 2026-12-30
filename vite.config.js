@@ -130,6 +130,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // Not plain assets/: some browsers and caches hold index.html under the old
+    // asset URLs for a year, after a bad deploy in Dec 2026
+    assetsDir: 'assets/app',
     sourcemap: false,
   },
   server: {
