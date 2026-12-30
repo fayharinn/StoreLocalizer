@@ -1353,7 +1353,6 @@ Respond with ONLY the keywords, nothing else:`
     const { translateText } = await import('@/services/translationService')
 
     const providerDelays = {
-      github: 1500,
       openai: 200,
       azure: 200,
       bedrock: 300,

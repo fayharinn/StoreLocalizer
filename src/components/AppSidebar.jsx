@@ -37,7 +37,6 @@ const PROVIDER_COLORS = {
   google: '#4285f4',
   azure: '#0078d4',
   bedrock: '#ff9900',
-  github: '#8b5cf6',
   deepseek: '#4d6bfe',
   xai: '#71717a',
   mistral: '#fa520f',

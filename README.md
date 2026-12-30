@@ -91,19 +91,18 @@ Pick a provider in the sidebar and paste a key. Keys go from your browser to the
 
 | Provider | Models | Notes |
 |---|---|---|
-| OpenAI | gpt-6-luna · gpt-6.1-sol · gpt-6-astra | model list read from your account |
-| Anthropic | claude-haiku-5-5 · claude-sonnet-5-5 · claude-opus-5-5 | direct browser access |
-| Google Gemini | gemini-3.8-flash · gemini-3.6-flash · gemini-3.1-pro-preview | JSON-native responses |
+| OpenAI | gpt-6-luna · gpt-6.1-terra · gpt-6.2-sol · gpt-6.3-astra | model list read from your account |
+| Anthropic | claude-haiku-5-5 · claude-sonnet-5-6 · claude-opus-5-6 · claude-fable-5-2 | direct browser access |
+| Google Gemini | gemini-3.5-flash-lite · gemini-helium · gemini-4-neon · gemini-4-carbon | JSON-native responses |
 | xAI | grok-4.7 · grok-4.6 · grok-4.3 | |
-| Mistral | mistral-small · mistral-medium · mistral-large | |
-| DeepSeek | deepseek-v4-flash · deepseek-v4-pro | |
+| Mistral | mistral-small · mistral-large · mistral-5-flash · mistral-5-nano | |
+| DeepSeek | deepseek-flash · deepseek-v4-pro | |
 | OpenRouter | any model on your account | |
 | Cloudflare Workers AI | Llama 3.3 and 4 · GPT-OSS · Qwen 3 | open-weight models |
 | AWS Bedrock | Claude family | bearer-token auth |
 | Azure OpenAI | your deployments | |
-| GitHub Models | gpt-4o · gpt-5.6-luna | free tier friendly |
 
-The agent needs function calling: OpenAI, Anthropic, Gemini, xAI, Mistral, OpenRouter, Azure, Bedrock, GitHub Models and DeepSeek all work.
+The agent needs function calling: OpenAI, Anthropic, Gemini, xAI, Mistral, OpenRouter, Azure, Bedrock and DeepSeek all work.
 
 ## Run it locally
 

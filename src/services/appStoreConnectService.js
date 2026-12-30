@@ -508,7 +508,6 @@ export async function createAppInfoLocalization(credentials, appInfoId, locale, 
 // Translate App Store content using AI
 // Rate limiting configuration per provider (in milliseconds)
 const PROVIDER_DELAYS = {
-  github: 1500,  // GitHub has stricter rate limits
   openai: 200,
   azure: 200,
   bedrock: 300,
@@ -668,7 +667,7 @@ export async function translateAppStoreContent(text, targetLocale, aiConfig, fie
 
   // Plain-text completion (no JSON mode) — ASC fields are raw strings.
   // Provider dispatch lives in translationService so every provider it
-  // supports (OpenAI, Azure, Bedrock, GitHub, DeepSeek, Cloudflare,
+  // supports (OpenAI, Azure, Bedrock, DeepSeek, Cloudflare,
   // Anthropic, Google) works here too.
   const callProvider = async (sysMsg, userMsg) => {
     const content = await callChatCompletion(aiConfig, sysMsg, userMsg, false)

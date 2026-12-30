@@ -181,40 +181,6 @@ export async function translateWithGoogle(apiKey, prompt, model) {
 }
 
 /**
- * Translate text using GitHub Models API
- * @param {string} apiKey - GitHub API token
- * @param {string} prompt - Text prompt
- * @param {string} model - Model ID
- * @returns {Promise<string>} - Response text
- */
-export async function translateWithGitHub(apiKey, prompt, model) {
-  const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 4096,
-    }),
-  });
-
-  if (!response.ok) {
-    const status = response.status;
-    const errorBody = await response.json().catch(() => ({}));
-    if (status === 401 || status === 403) throw new Error('AI_UNAVAILABLE');
-    throw new Error(
-      `API request failed: ${status} - ${errorBody.error?.message || 'Unknown error'}`
-    );
-  }
-
-  const data = await response.json();
-  return data.choices[0].message.content;
-}
-
-/**
  * Translate text using AWS Bedrock Converse API
  * @param {string} apiKey - AWS credentials / bearer token
  * @param {string} prompt - Text prompt
@@ -235,7 +201,6 @@ export async function translateWithBedrock(apiKey, prompt, model, region) {
       messages: [{ role: 'user', content: [{ text: prompt }] }],
       system: [{ text: 'You are a professional translator for app store content.' }],
       inferenceConfig: {
-        temperature: 0.3,
         maxTokens: 4096,
       },
     }),
@@ -252,7 +217,7 @@ export async function translateWithBedrock(apiKey, prompt, model, region) {
 
   const data = await response.json();
   if (data.message) throw new Error(data.message);
-  return data.output.message.content[0].text;
+  return data.output.message.content.filter((block) => block.text).map((block) => block.text).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -461,54 +426,6 @@ export async function generateTitlesWithGoogle(apiKey, images, prompt, model) {
 }
 
 /**
- * Generate titles using GitHub Models vision API
- * @param {string} apiKey - GitHub API token
- * @param {Array<{ mimeType: string, base64: string }>} images - Images to analyze
- * @param {string} prompt - Text prompt
- * @param {string} model - Model ID
- * @returns {Promise<string>} - Response text
- */
-export async function generateTitlesWithGitHub(apiKey, images, prompt, model) {
-  const content = [];
-
-  for (const img of images) {
-    content.push({
-      type: 'image_url',
-      image_url: {
-        url: `data:${img.mimeType};base64,${img.base64}`,
-      },
-    });
-  }
-
-  content.push({ type: 'text', text: prompt });
-
-  const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'user', content }],
-      max_tokens: 4096,
-    }),
-  });
-
-  if (!response.ok) {
-    const status = response.status;
-    const errorBody = await response.json().catch(() => ({}));
-    if (status === 401 || status === 403) throw new Error('AI_UNAVAILABLE');
-    throw new Error(
-      `API request failed: ${status} - ${errorBody.error?.message || 'Unknown error'}`
-    );
-  }
-
-  const data = await response.json();
-  return data.choices[0].message.content;
-}
-
-/**
  * Generate titles using AWS Bedrock Converse vision API
  * @param {string} apiKey - AWS credentials / bearer token
  * @param {Array<{ mimeType: string, base64: string }>} images - Images to analyze
@@ -543,7 +460,6 @@ export async function generateTitlesWithBedrock(apiKey, images, prompt, model, r
       messages: [{ role: 'user', content }],
       system: [{ text: 'You are an expert App Store marketing copywriter.' }],
       inferenceConfig: {
-        temperature: 0.3,
         maxTokens: 4096,
       },
     }),
@@ -560,7 +476,7 @@ export async function generateTitlesWithBedrock(apiKey, images, prompt, model, r
 
   const data = await response.json();
   if (data.message) throw new Error(data.message);
-  return data.output.message.content[0].text;
+  return data.output.message.content.filter((block) => block.text).map((block) => block.text).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -643,7 +559,7 @@ export async function generateTitlesWithCloudflare(apiKey, images, prompt, model
 
 /**
  * Translate text using the specified AI provider
- * @param {string} provider - Provider key (anthropic, openai, azure, google, github, bedrock)
+ * @param {string} provider - Provider key (anthropic, openai, azure, google, bedrock)
  * @param {string} apiKey - API key for the provider
  * @param {string} prompt - Text prompt to send
  * @param {string} model - Model ID
@@ -662,8 +578,6 @@ export async function translateText(provider, apiKey, prompt, model, options = {
       return translateWithAzure(apiKey, prompt, model, options.endpoint);
     case 'google':
       return translateWithGoogle(apiKey, prompt, model);
-    case 'github':
-      return translateWithGitHub(apiKey, prompt, model);
     case 'bedrock':
       return translateWithBedrock(apiKey, prompt, model, options.region);
     case 'deepseek':
@@ -677,7 +591,7 @@ export async function translateText(provider, apiKey, prompt, model, options = {
 
 /**
  * Generate titles from screenshots using the specified AI provider
- * @param {string} provider - Provider key (anthropic, openai, azure, google, github, bedrock)
+ * @param {string} provider - Provider key (anthropic, openai, azure, google, bedrock)
  * @param {string} apiKey - API key for the provider
  * @param {Array<{ mimeType: string, base64: string }>} images - Images to analyze
  * @param {string} prompt - Text prompt to send
@@ -697,8 +611,6 @@ export async function generateTitles(provider, apiKey, images, prompt, model, op
       return generateTitlesWithAzure(apiKey, images, prompt, model, options.endpoint);
     case 'google':
       return generateTitlesWithGoogle(apiKey, images, prompt, model);
-    case 'github':
-      return generateTitlesWithGitHub(apiKey, images, prompt, model);
     case 'bedrock':
       return generateTitlesWithBedrock(apiKey, images, prompt, model, options.region);
     case 'deepseek':

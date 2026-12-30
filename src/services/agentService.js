@@ -17,7 +17,7 @@
 
 import { PROVIDERS, OPENAI_COMPATIBLE_URLS } from './translationService'
 
-export const TOOL_CAPABLE_PROVIDERS = ['openai', 'anthropic', 'google', 'azure', 'bedrock', 'github', 'deepseek', 'xai', 'mistral', 'openrouter']
+export const TOOL_CAPABLE_PROVIDERS = ['openai', 'anthropic', 'google', 'azure', 'bedrock', 'deepseek', 'xai', 'mistral', 'openrouter']
 
 export function getToolCapableProviders() {
   return TOOL_CAPABLE_PROVIDERS.filter((id) => PROVIDERS[id]).map((id) => ({ id, name: PROVIDERS[id].name }))
@@ -35,7 +35,7 @@ function safeParseJson(text, fallback = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// OpenAI-style Chat Completions (openai, azure, github, deepseek, xai, mistral, openrouter)
+// OpenAI-style Chat Completions (openai, azure, deepseek, xai, mistral, openrouter)
 // ---------------------------------------------------------------------------
 
 function toOpenAIMessages(systemPrompt, messages) {
@@ -74,7 +74,6 @@ function openAIStyleUrl(config) {
   const { provider, model, endpoint } = config
   if (provider === 'openai') return 'https://api.openai.com/v1/chat/completions'
   if (OPENAI_COMPATIBLE_URLS[provider]) return OPENAI_COMPATIBLE_URLS[provider]
-  if (provider === 'github') return 'https://models.inference.ai.azure.com/chat/completions'
   if (provider === 'azure') {
     let baseUrl = (endpoint || '').replace(/\/+$/, '')
     const openaiIndex = baseUrl.indexOf('/openai/')
@@ -95,12 +94,6 @@ async function callOpenAIStyle(config, systemPrompt, messages, tools, signal) {
   if (config.provider === 'openai' && config.serviceTier && config.serviceTier !== 'auto') {
     body.service_tier = config.serviceTier
   }
-  // gpt-5.6 and gpt-6 models default to a non-"none" reasoning effort, and Chat
-  // Completions only accepts function tools with reasoning_effort "none".
-  if (config.provider === 'openai' && tools?.length && /^gpt-(5\.6|6)/.test(config.model)) {
-    body.reasoning_effort = 'none'
-  }
-
   const response = await fetch(openAIStyleUrl(config), {
     method: 'POST',
     headers: {
@@ -125,6 +118,96 @@ async function callOpenAIStyle(config, systemPrompt, messages, tools, signal) {
       name: c.function?.name,
       args: safeParseJson(c.function?.arguments),
     })),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// OpenAI Responses API
+// ---------------------------------------------------------------------------
+
+// Reasoning models from GPT-5.4 on can't combine reasoning with function tools on
+// Chat Completions, and GPT-6 Astra / Sol only accept tools here.
+function needsResponsesApi(config) {
+  return config.provider === 'openai' && /^gpt-(5\.[4-9]|[6-9])/.test(config.model)
+}
+
+function toResponsesInput(messages, model) {
+  const input = []
+  for (const m of messages) {
+    if (m.role === 'user') {
+      input.push({ role: 'user', content: m.content })
+    } else if (m.role === 'assistant') {
+      // Replay the model's own items (encrypted reasoning included). Turns written
+      // by another model or provider are rebuilt from the neutral format.
+      if (m.openaiOutput?.model === model) {
+        input.push(...m.openaiOutput.items)
+        continue
+      }
+      if (m.content) input.push({ role: 'assistant', content: m.content })
+      for (const c of m.toolCalls || []) {
+        input.push({ type: 'function_call', call_id: c.id, name: c.name, arguments: JSON.stringify(c.args || {}) })
+      }
+    } else if (m.role === 'tool') {
+      const output = m.images?.length
+        ? [
+            { type: 'input_text', text: m.content },
+            ...m.images.flatMap((img) => [
+              { type: 'input_text', text: img.name },
+              { type: 'input_image', image_url: img.url },
+            ]),
+          ]
+        : m.content
+      input.push({ type: 'function_call_output', call_id: m.toolCallId, output })
+    }
+  }
+  return input
+}
+
+async function callOpenAIResponses(config, systemPrompt, messages, tools, signal) {
+  const body = {
+    model: config.model,
+    instructions: systemPrompt,
+    input: toResponsesInput(messages, config.model),
+    store: false,
+    include: ['reasoning.encrypted_content'],
+  }
+  if (tools?.length) {
+    body.tools = tools.map((t) => ({
+      type: 'function',
+      name: t.name,
+      description: t.description,
+      parameters: t.parameters,
+      strict: false,
+    }))
+  }
+  if (config.serviceTier && config.serviceTier !== 'auto') body.service_tier = config.serviceTier
+
+  const response = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${config.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal,
+  })
+
+  const result = await response.json().catch(() => null)
+  if (result?.error) throw new Error(result.error.message || JSON.stringify(result.error))
+  if (!response.ok || !Array.isArray(result?.output)) {
+    throw new Error(`Invalid API response (${response.status}): ${JSON.stringify(result).slice(0, 200)}`)
+  }
+  return {
+    role: 'assistant',
+    content: result.output
+      .filter((item) => item.type === 'message')
+      .flatMap((item) => item.content || [])
+      .map((part) => part.text || part.refusal || '')
+      .join(''),
+    toolCalls: result.output
+      .filter((item) => item.type === 'function_call')
+      .map((item) => ({ id: item.call_id, name: item.name, args: safeParseJson(item.arguments) })),
+    openaiOutput: { model: config.model, items: result.output },
   }
 }
 
@@ -402,8 +485,9 @@ async function callBedrockAgent(config, systemPrompt, messages, tools, signal) {
 export async function callAgentModel(config, systemPrompt, messages, tools, signal) {
   switch (config.provider) {
     case 'openai':
+      if (needsResponsesApi(config)) return callOpenAIResponses(config, systemPrompt, messages, tools, signal)
+      return callOpenAIStyle(config, systemPrompt, messages, tools, signal)
     case 'azure':
-    case 'github':
     case 'deepseek':
     case 'xai':
     case 'mistral':

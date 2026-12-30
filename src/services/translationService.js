@@ -48,7 +48,7 @@ export const OPENAI_COMPATIBLE_URLS = {
 export const PROVIDERS = {
   openai: {
     name: 'OpenAI',
-    models: ['gpt-6-luna', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-5.6-luna'],
+    models: ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra'],
     defaultModel: 'gpt-6-luna',
     serviceTiers: ['auto', 'default', 'flex', 'priority'],
     defaultServiceTier: 'auto',
@@ -56,7 +56,7 @@ export const PROVIDERS = {
   azure: {
     name: 'Azure OpenAI',
     // Azure deployment names are free-form — these are suggestions
-    models: ['gpt-6-luna', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-5.6-luna', 'gpt-5-mini', 'gpt-5-nano'],
+    models: ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.3-astra'],
     defaultModel: 'gpt-6-luna',
     needsEndpoint: true,
     customModelInput: true,
@@ -66,34 +66,30 @@ export const PROVIDERS = {
     name: 'AWS Bedrock',
     models: [
       'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-haiku-5-5',
+      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-sonnet-5-6',
+      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-opus-5-6',
+      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-fable-5-2',
       'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-sonnet-5-5',
       'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-opus-5-5',
-      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-fable-5-1',
-      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-haiku-4-5-20251001-v1:0',
-      'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-sonnet-4-6',
     ],
     defaultModel: 'arn:aws:bedrock:us-east-1:471112516430:inference-profile/global.anthropic.claude-haiku-5-5',
     needsRegion: true,
   },
-  github: {
-    name: 'GitHub Models',
-    models: ['gpt-4o', 'gpt-5.6-luna'],
-    defaultModel: 'gpt-5.6-luna',
-  },
   anthropic: {
     name: 'Anthropic (Claude)',
-    models: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-1', 'claude-haiku-4-5', 'claude-sonnet-4-6'],
+    models: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6', 'claude-fable-5-2', 'claude-sonnet-5-5', 'claude-opus-5-5'],
     defaultModel: 'claude-haiku-5-5',
   },
   google: {
     name: 'Google (Gemini)',
-    models: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-argon', 'gemini-3.1-pro-preview'],
+    models: ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.8-flash'],
     defaultModel: 'gemini-3.5-flash-lite',
   },
   deepseek: {
     name: 'DeepSeek',
-    models: ['deepseek-v4-flash', 'deepseek-v4-pro'],
-    defaultModel: 'deepseek-v4-flash',
+    // deepseek-flash always points at the current Flash release
+    models: ['deepseek-flash', 'deepseek-v4-pro'],
+    defaultModel: 'deepseek-flash',
   },
   xai: {
     name: 'xAI (Grok)',
@@ -103,7 +99,7 @@ export const PROVIDERS = {
   mistral: {
     name: 'Mistral',
     // -latest aliases always point at the current generation of each tier
-    models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'],
+    models: ['mistral-small-latest', 'mistral-large-latest', 'mistral-5-flash', 'mistral-5-nano'],
     defaultModel: 'mistral-small-latest',
   },
   openrouter: {
@@ -111,15 +107,16 @@ export const PROVIDERS = {
     // One key, any model (Claude, GPT, Gemini, Grok, Kimi, Qwen, GLM, ...): type a slug or pick a suggestion
     models: [
       'google/gemini-3.8-flash',
-      'anthropic/claude-sonnet-5.5',
-      'anthropic/claude-opus-5.5',
-      'openai/gpt-6.1-sol',
+      'google/gemini-helium',
+      'anthropic/claude-sonnet-5.6',
+      'anthropic/claude-opus-5.6',
+      'openai/gpt-6.2-sol',
       'x-ai/grok-4.7',
       'moonshotai/kimi-k3.1-pro',
-      'qwen/qwen3.8-max-0902',
-      'z-ai/glm-5.3',
-      'deepseek/deepseek-v4-pro',
-      'mistralai/mistral-large-4-0',
+      'qwen/qwen4-max',
+      'z-ai/glm-5.4',
+      'deepseek/deepseek-v4.1-flash-1214',
+      'mistralai/mistral-5-flash',
     ],
     defaultModel: 'google/gemini-3.8-flash',
     customModelInput: true,
@@ -141,6 +138,10 @@ export const PROVIDERS = {
       '@cf/nvidia/nemotron-3-120b-a12b',
       '@cf/moonshotai/kimi-k2.6',
       '@cf/zai-org/glm-4.7-flash',
+      '@cf/zai-org/glm-5.3',
+      '@cf/deepseek-ai/deepseek-v4.1-flash-1214',
+      '@cf/google/gemma-4-26b-a4b-it',
+      '@cf/qwen/qwen3.8-27b',
     ],
     defaultModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     needsEndpoint: true,
@@ -535,7 +536,6 @@ async function callBedrock(apiKey, model, region, systemMessage, userMessage) {
       ],
       system: [{ text: systemMessage }],
       inferenceConfig: {
-        temperature: 0.3,
         maxTokens: 4096,
       }
     })
@@ -543,32 +543,8 @@ async function callBedrock(apiKey, model, region, systemMessage, userMessage) {
 
   const result = await response.json()
   if (result.message) throw new Error(result.message)
-  return result.output.message.content[0].text
-}
-
-// GitHub Models API
-async function callGitHubModels(apiKey, model, systemMessage, userMessage) {
-  const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: 'system', content: systemMessage },
-        { role: 'user', content: userMessage }
-      ]
-    })
-  })
-
-  const result = await response.json()
-  if (result.error) throw new Error(result.error.message)
-  if (!result.choices?.[0]?.message?.content) {
-    throw new Error(`Invalid API response: ${JSON.stringify(result).slice(0, 200)}`)
-  }
-  return result.choices[0].message.content
+  // Claude can put a reasoning block first; only text blocks carry the answer.
+  return result.output.message.content.filter((block) => block.text).map((block) => block.text).join('')
 }
 
 /**
@@ -592,8 +568,6 @@ export async function callChatCompletion(config, systemMessage, userMessage, jso
       return callAzure(apiKey, model, endpoint, systemMessage, userMessage, jsonMode)
     case 'bedrock':
       return callBedrock(apiKey, model, region, systemMessage, userMessage)
-    case 'github':
-      return callGitHubModels(apiKey, model, systemMessage, userMessage)
     case 'deepseek':
       return callDeepSeek(apiKey, model, systemMessage, userMessage, jsonMode)
     case 'xai':
@@ -762,21 +736,6 @@ export async function testApiConnection(config) {
           body: JSON.stringify({
             messages: [{ role: 'user', content: [{ text: testMessage }] }],
             inferenceConfig: { maxTokens: 20 }
-          })
-        })
-        break
-
-      case 'github':
-        response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model,
-            max_tokens: 20,
-            messages: [{ role: 'user', content: testMessage }]
           })
         })
         break

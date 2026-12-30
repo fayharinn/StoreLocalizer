@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const DEMO_PROVIDER = JSON.stringify({
   provider: 'anthropic',
   apiKeys: { anthropic: 'sk-ant-demo' },
-  models: { anthropic: 'claude-sonnet-5-5' },
+  models: { anthropic: 'claude-sonnet-5-6' },
 })
 
 // A demo .xcstrings catalog (a fitness app) so the translator page shows real content:

@@ -84,12 +84,12 @@ try {
     window.localStorage.setItem('xcstrings-localizer-agent-messages', JSON.stringify(msgs))
     window.localStorage.setItem(
       'xcstrings-localizer-agent-settings',
-      JSON.stringify({ provider: 'anthropic', model: 'claude-sonnet-5-5', autoApprove: false })
+      JSON.stringify({ provider: 'anthropic', model: 'claude-sonnet-5-6', autoApprove: false })
     )
     // A placeholder key so the page shows its ready state; nothing is sent
     window.localStorage.setItem(
       'xcstrings-localizer-provider-config',
-      JSON.stringify({ provider: 'anthropic', apiKeys: { anthropic: 'sk-ant-demo' }, models: { anthropic: 'claude-sonnet-5-5' } })
+      JSON.stringify({ provider: 'anthropic', apiKeys: { anthropic: 'sk-ant-demo' }, models: { anthropic: 'claude-sonnet-5-6' } })
     )
     window.localStorage.setItem('localizer-theme', 'dark')
   }, seedMessages)

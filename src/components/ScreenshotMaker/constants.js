@@ -143,9 +143,9 @@ export const llmProviders = {
         modelStorageKey: 'anthropicModel',
         models: [
             { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5 ($)' },
-            { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5 ($$)' },
-            { id: 'claude-opus-5-5', name: 'Claude Opus 5.5 ($$$)' },
-            { id: 'claude-fable-5-1', name: 'Claude Fable 5.1 ($$$$)' },
+            { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6 ($$)' },
+            { id: 'claude-opus-5-6', name: 'Claude Opus 5.6 ($$$)' },
+            { id: 'claude-fable-5-2', name: 'Claude Fable 5.2 ($$$$)' },
         ],
         defaultModel: 'claude-haiku-5-5'
     },
@@ -155,8 +155,8 @@ export const llmProviders = {
         storageKey: 'openaiApiKey',
         modelStorageKey: 'openaiModel',
         models: [
-            { id: 'gpt-6-astra', name: 'GPT-6 Astra ($$$)' },
-            { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol ($$)' },
+            { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra ($$$)' },
+            { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol ($$)' },
             { id: 'gpt-6-luna', name: 'GPT-6 Luna ($)' }
         ],
         defaultModel: 'gpt-6-luna'
@@ -169,8 +169,8 @@ export const llmProviders = {
         endpointStorageKey: 'azureEndpoint',
         models: [
             { id: 'gpt-6-luna', name: 'GPT-6 Luna ($)' },
-            { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol ($$)' },
-            { id: 'gpt-6-astra', name: 'GPT-6 Astra ($$$)' }
+            { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol ($$)' },
+            { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra ($$$)' }
         ],
         defaultModel: 'gpt-6-luna',
         needsEndpoint: true
@@ -183,21 +183,10 @@ export const llmProviders = {
         models: [
             { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite ($)' },
             { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash ($$)' },
-            { id: 'gemini-4-argon', name: 'Gemini 4 Argon ($$$)' }
+            { id: 'gemini-helium', name: 'Gemini Helium ($$)' },
+            { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon ($$$)' }
         ],
         defaultModel: 'gemini-3.8-flash'
-    },
-    github: {
-        name: 'GitHub Models',
-        keyPrefix: 'ghp_',
-        storageKey: 'githubApiKey',
-        modelStorageKey: 'githubModel',
-        models: [
-            { id: 'gpt-4o-mini', name: 'GPT-4o Mini ($)' },
-            { id: 'gpt-4o', name: 'GPT-4o ($$)' },
-            { id: 'gpt-4.1', name: 'GPT-4.1 ($$$)' }
-        ],
-        defaultModel: 'gpt-4o'
     },
     bedrock: {
         name: 'AWS Bedrock',
@@ -206,11 +195,11 @@ export const llmProviders = {
         modelStorageKey: 'bedrockModel',
         regionStorageKey: 'bedrockRegion',
         models: [
-            { id: 'anthropic.claude-haiku-5-5', name: 'Claude Haiku 5.5 ($)' },
-            { id: 'anthropic.claude-sonnet-5-5', name: 'Claude Sonnet 5.5 ($$)' },
-            { id: 'anthropic.claude-opus-5-5', name: 'Claude Opus 5.5 ($$$)' }
+            { id: 'global.anthropic.claude-haiku-5-5', name: 'Claude Haiku 5.5 ($)' },
+            { id: 'global.anthropic.claude-sonnet-5-6', name: 'Claude Sonnet 5.6 ($$)' },
+            { id: 'global.anthropic.claude-opus-5-6', name: 'Claude Opus 5.6 ($$$)' }
         ],
-        defaultModel: 'anthropic.claude-haiku-5-5',
+        defaultModel: 'global.anthropic.claude-haiku-5-5',
         needsRegion: true
     },
     deepseek: {
@@ -219,10 +208,10 @@ export const llmProviders = {
         storageKey: 'deepseekApiKey',
         modelStorageKey: 'deepseekModel',
         models: [
-            { id: 'deepseek-v4-flash', name: 'DeepSeek V4 Flash ($)' },
+            { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash ($)' },
             { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro ($$)' }
         ],
-        defaultModel: 'deepseek-v4-flash'
+        defaultModel: 'deepseek-flash'
     },
     cloudflare: {
         name: 'Cloudflare Workers AI',
